@@ -1,0 +1,88 @@
+{
+  "objectID": 485555,
+  "isHighlight": false,
+  "accessionNumber": "1990.38.5",
+  "accessionYear": "1990",
+  "isPublicDomain": true,
+  "primaryImage": "https://images.metmuseum.org/CRDImages/ma/original/DT6415.jpg",
+  "primaryImageSmall": "https://images.metmuseum.org/CRDImages/ma/web-large/DT6415.jpg",
+  "additionalImages": [
+    "https://images.metmuseum.org/CRDImages/ma/original/1990.38.5.jpg"
+  ],
+  "constituents": [
+    {
+      "constituentID": 163186,
+      "role": "Artist",
+      "name": "Umberto Boccioni",
+      "constituentULAN_URL": "http://vocab.getty.edu/page/ulan/500012624",
+      "constituentWikidata_URL": "https://www.wikidata.org/wiki/Q152797",
+      "gender": ""
+    }
+  ],
+  "department": "Modern and Contemporary Art",
+  "objectName": "Painting",
+  "title": "The Street Pavers",
+  "culture": "",
+  "period": "",
+  "dynasty": "",
+  "reign": "",
+  "portfolio": "",
+  "artistRole": "Artist",
+  "artistPrefix": "",
+  "artistDisplayName": "Umberto Boccioni",
+  "artistDisplayBio": "Italian, Reggio 1882–1916 Sorte",
+  "artistSuffix": "",
+  "artistAlphaSort": "Boccioni, Umberto",
+  "artistNationality": "Italian",
+  "artistBeginDate": "1882",
+  "artistEndDate": "1916",
+  "artistGender": "",
+  "artistWikidata_URL": "https://www.wikidata.org/wiki/Q152797",
+  "artistULAN_URL": "http://vocab.getty.edu/page/ulan/500012624",
+  "objectDate": "1914",
+  "objectBeginDate": 1914,
+  "objectEndDate": 1914,
+  "medium": "Oil on canvas",
+  "dimensions": "39 3/8 × 39 3/8 in. (100 × 100 cm)",
+  "measurements": [
+    {
+      "elementName": "Overall",
+      "elementDescription": null,
+      "elementMeasurements": {
+        "Height": 100,
+        "Width": 100
+      }
+    },
+    {
+      "elementName": "Framed",
+      "elementDescription": "F.1990.38.5 Silver gilded wood frame-NO plexi",
+      "elementMeasurements": {
+        "Depth": 5.5880113,
+        "Height": 114.30023,
+        "Width": 114.61773
+      }
+    }
+  ],
+  "creditLine": "Bequest of Lydia Winston Malbin, 1989",
+  "geographyType": "",
+  "city": "",
+  "state": "",
+  "county": "",
+  "country": "",
+  "region": "",
+  "subregion": "",
+  "locale": "",
+  "locus": "",
+  "excavation": "",
+  "river": "",
+  "classification": "offering tables or basins",
+  "rightsAndReproduction": "",
+  "linkResource": "",
+  "metadataDate": "2026-01-28T04:52:09.947Z",
+  "repository": "Metropolitan Museum of Art, New York, NY",
+  "objectURL": "https://www.metmuseum.org/art/collection/search/485555",
+  "tags": null,
+  "objectWikidata_URL": "https://www.wikidata.org/wiki/Q19917794",
+  "isTimelineWork": true,
+  "GalleryNumber": ""
+}

@@ -1,0 +1,108 @@
+{
+  "objectID": 51643,
+  "isHighlight": false,
+  "accessionNumber": "47.18.12",
+  "accessionYear": "1947",
+  "isPublicDomain": true,
+  "primaryImage": "https://images.metmuseum.org/CRDImages/as/original/DP202137_CRD.jpg",
+  "primaryImageSmall": "https://images.metmuseum.org/CRDImages/as/web-large/DP202137_CRD.jpg",
+  "additionalImages": [
+    "https://images.metmuseum.org/CRDImages/as/original/DP202133.jpg",
+    "https://images.metmuseum.org/CRDImages/as/original/DP202134.jpg",
+    "https://images.metmuseum.org/CRDImages/as/original/DP202135.jpg",
+    "https://images.metmuseum.org/CRDImages/as/original/DP202136.jpg",
+    "https://images.metmuseum.org/CRDImages/as/original/DP202137.jpg",
+    "https://images.metmuseum.org/CRDImages/as/original/DP202138.jpg",
+    "https://images.metmuseum.org/CRDImages/as/original/DP202139.jpg",
+    "https://images.metmuseum.org/CRDImages/as/original/DP202140.jpg",
+    "https://images.metmuseum.org/CRDImages/as/original/DP202141.jpg",
+    "https://images.metmuseum.org/CRDImages/as/original/DP202142.jpg",
+    "https://images.metmuseum.org/CRDImages/as/original/DP202143.jpg"
+  ],
+  "constituents": [
+    {
+      "constituentID": 37502,
+      "role": "Artist",
+      "name": "Unidentified artist",
+      "constituentULAN_URL": "",
+      "constituentWikidata_URL": "",
+      "gender": ""
+    },
+    {
+      "constituentID": 12563,
+      "role": "Artist",
+      "name": "In the Style of Gong Kai",
+      "constituentULAN_URL": "http://vocab.getty.edu/page/ulan/500125642",
+      "constituentWikidata_URL": "https://www.wikidata.org/wiki/Q3110486",
+      "gender": ""
+    }
+  ],
+  "department": "Asian Art",
+  "objectName": "Handscroll",
+  "title": "Merry Gatherings in the Magic Jar",
+  "culture": "China",
+  "period": "Ming (1368–1644) or Qing dynasty (1644–1911)",
+  "dynasty": "",
+  "reign": "",
+  "portfolio": "",
+  "artistRole": "Artist",
+  "artistPrefix": "",
+  "artistDisplayName": "Unidentified artist",
+  "artistDisplayBio": "",
+  "artistSuffix": "",
+  "artistAlphaSort": "Unidentified artist",
+  "artistNationality": "",
+  "artistBeginDate": "",
+  "artistEndDate": "",
+  "artistGender": "",
+  "artistWikidata_URL": "",
+  "artistULAN_URL": "",
+  "objectDate": "",
+  "objectBeginDate": 1368,
+  "objectEndDate": 1911,
+  "medium": "Handscroll; ink on paper",
+  "dimensions": "Image: 11 1/2 in. × 12 ft. 3 3/8 in. (29.2 × 374.4 cm)",
+  "measurements": [
+    {
+      "elementName": "Image",
+      "elementDescription": null,
+      "elementMeasurements": {
+        "Height": 29.2,
+        "Width": 374.4
+      }
+    }
+  ],
+  "creditLine": "From the Collection of A. W. Bahr, Purchase, Fletcher Fund, 1947",
+  "geographyType": "",
+  "city": "",
+  "state": "",
+  "county": "",
+  "country": "",
+  "region": "",
+  "subregion": "",
+  "locale": "",
+  "locus": "",
+  "excavation": "",
+  "river": "",
+  "classification": "Paintings",
+  "rightsAndReproduction": "",
+  "linkResource": "",
+  "metadataDate": "2025-03-06T04:54:30Z",
+  "repository": "Metropolitan Museum of Art, New York, NY",
+  "objectURL": "https://www.metmuseum.org/art/collection/search/51643",
+  "tags": [
+    {
+      "term": "Men",
+      "AAT_URL": "http://vocab.getty.edu/page/aat/300025928",
+      "Wikidata_URL": "https://www.wikidata.org/wiki/Q8441"
+    },
+    {
+      "term": "Landscapes",
+      "AAT_URL": "http://vocab.getty.edu/page/aat/300132294",
+      "Wikidata_URL": "https://www.wikidata.org/wiki/Q191163"
+    }
+  ],
+  "objectWikidata_URL": "https://www.wikidata.org/wiki/Q78805539",
+  "isTimelineWork": false,
+  "GalleryNumber": ""
+}

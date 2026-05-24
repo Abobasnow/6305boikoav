@@ -1,114 +1,159 @@
-# Импортируем необходимые модули
-import csv          # для чтения CSV-файлов
-import random       # для случайного выбора
-import requests     # для скачивания данных по HTTP
-import os           # для работы с файловой системой (папки, пути)
-import json         # для сохранения метаданных в формате JSON
-import sys          # для выхода из программы при ошибках
-
+import csv
+import random
+import requests
+import os
+import json
+import sys
+import cv2
+import numpy as np
 
 CSV_FILE = "MetObjects.csv"
-#Папка, куда сохраняются скачанные изображения и JSON
 PAINTINGS_DIR = "paintings"
-# Базовый URL API Met Museum для получения информации по объекту
 API_BASE = "https://collectionapi.metmuseum.org/public/collection/v1/objects"
+MAX_ATTEMPTS = 20
+TIMEOUT = 30
+MAX_DIMENSION = 800
 
 
-# Качаем по юрл
-def download_image(url, filepath):
+def resize_image_manual(image, new_w, new_h):
     """
-    Скачивает изображение по URL и сохраняет его по указанному пути.
-    Используется потоковая загрузка (chunk'ами), чтобы не перегружать память.
+    Ручная реализация изменения размера изображения с помощью билинейной интерполяции.
+    Поддерживает как grayscale (2D), так и цветные (3D) изображения.
     """
-    # Отправляем GET-запрос на скачивание файла с поддержкой потока
-    response = requests.get(url, stream=True)
-    # Проверяем, успешно ли прошёл запрос (код 200 = OK)
-    if response.status_code == 200:
-        # Открываем файл для записи в бинарном режиме
-        with open(filepath, 'wb') as f:
-            # Итерируемся по содержимому ответа частями по 8 КБ
-            for chunk in response.iter_content(chunk_size=8192):
-                # Записываем каждую часть в файл
-                f.write(chunk)
-        # Сообщаем об успешном сохранении
-        print(f"Сохранили изображение! Путь — {filepath}")
+    h, w = image.shape[:2]
+    if len(image.shape) == 2:
+        resized = np.zeros((new_h, new_w), dtype=np.float32)
     else:
-        # Если статус ответа не 200, выводим код ошибки
-        print(f"Ошибка скачивания изображения: {response.status_code}")
+        resized = np.zeros((new_h, new_w, 3), dtype=np.float32)
+
+    scale_x = w / new_w
+    scale_y = h / new_h
+
+    for i in range(new_h):
+        for j in range(new_w):
+            x = j * scale_x
+            y = i * scale_y
+            x1 = int(x)
+            y1 = int(y)
+            x2 = min(x1 + 1, w - 1)
+            y2 = min(y1 + 1, h - 1)
+            dx = x - x1
+            dy = y - y1
+
+            if len(image.shape) == 2:
+                top = image[y1, x1] * (1 - dx) + image[y1, x2] * dx
+                bottom = image[y2, x1] * (1 - dx) + image[y2, x2] * dx
+                resized[i, j] = top * (1 - dy) + bottom * dy
+            else:
+                for c in range(3):
+                    top = image[y1, x1, c] * (1 - dx) + image[y1, x2, c] * dx
+                    bottom = image[y2, x1, c] * (1 - dx) + image[y2, x2, c] * dx
+                    resized[i, j, c] = top * (1 - dy) + bottom * dy
+    return np.clip(resized, 0, 255).astype(np.uint8)
 
 
-#Проверка наличия CSV-файла
+def resize_image(image, max_dim=MAX_DIMENSION):
+    """
+    Уменьшает изображение так, чтобы большая сторона стала не больше max_dim.
+    Сохраняет пропорции. Использует ручную билинейную интерполяцию.
+    """
+    h, w = image.shape[:2]
+    if max(h, w) <= max_dim:
+        return image
+    if h > w:
+        new_h = max_dim
+        new_w = int(w * max_dim / h)
+    else:
+        new_w = max_dim
+        new_h = int(h * max_dim / w)
+    resized = resize_image_manual(image, new_w, new_h)
+    print(f"Уменьшено: {w}x{h} -> {new_w}x{new_h}")
+    return resized
+
+
+def download_image(url, filepath):
+    try:
+        response = requests.get(url, stream=True, timeout=TIMEOUT)
+        if response.status_code == 200:
+            with open(filepath, 'wb') as f:
+                for chunk in response.iter_content(8192):
+                    if chunk:
+                        f.write(chunk)
+            print(f"Скачано: {filepath}")
+            return True
+        else:
+            print(f"Ошибка HTTP {response.status_code}")
+            return False
+    except Exception as e:
+        print(f"Ошибка скачивания: {e}")
+        return False
+
+
 if not os.path.isfile(CSV_FILE):
-    print(f"Файл {CSV_FILE} не найден. Скачайте его с https://github.com/metmuseum/openaccess/")
-    sys.exit(1)  # Завершаем программу с кодом ошибки 1
+    print(f"Файл {CSV_FILE} не найден. Скачайте его с GitHub.")
+    sys.exit(1)
 
-#Создание папки для картинок (если она не существует)
 os.makedirs(PAINTINGS_DIR, exist_ok=True)
 
-#Чтение CSV и сбор Object ID всех картин
-object_ids = []  # айди картинок
-
-# Открываем CSV-файл с явным указанием кодировки utf-8-sig (чтобы правильно обработать BOM, если он есть)
+object_ids = []
+print("Чтение CSV...")
 with open(CSV_FILE, 'r', encoding='utf-8-sig') as f:
-    # Создаём объект DictReader, который читает CSV и каждую строку превращает в словарь
     reader = csv.DictReader(f)
-    # Перебираем все строки в CSV
     for row in reader:
-        # Проверяем, равно ли значение поля 'Classification' строке 'Paintings'
         if row.get('Classification') == 'Paintings':
-            # Если да, добавляем значение поля 'Object ID' в список object_ids
             object_ids.append(row['Object ID'])
 
 if not object_ids:
-    print("В файле нет картин (Classification=Paintings)")
+    print("Нет картин в CSV.")
     sys.exit(1)
 
-# Сообщаем, сколько картин найдено
-print(f"Найдено {len(object_ids)} картин.")
+print(f"Найдено {len(object_ids)} картин. Выбираем случайную...")
 
-#Поиск подходящего объекта с primaryImage (до 10 попыток)
-for attempt in range(10):
-    # Случайным образом выбираем один Object ID из списка
+for attempt in range(MAX_ATTEMPTS):
     object_id = random.choice(object_ids)
-    print(f"Object ID {object_id}")
+    print(f"Попытка {attempt + 1}: Object ID {object_id}")
 
-    # Формируем URL для запроса детальной информации о выбранном объекте
     api_url = f"{API_BASE}/{object_id}"
-    # Отправляем GET-запрос к API
-    resp = requests.get(api_url)
-
-    # Если статус ответа не 200, переходим к следующей попытке
-    if resp.status_code != 200:
-        print(f"Ошибка API: {resp.status_code}")
+    try:
+        resp = requests.get(api_url, timeout=TIMEOUT)
+        if resp.status_code != 200:
+            print(f"Ошибка API: {resp.status_code}")
+            continue
+        data = resp.json()
+    except Exception as e:
+        print(f"Ошибка запроса API: {e}")
         continue
 
-    # Преобразуем JSON-ответ в словарь Python
-    data = resp.json()
-    # Получаем URL основного изображения (primaryImage) из словаря
     image_url = data.get('primaryImage')
-
-    # Если URL изображения отсутствует (None или пустая строка), пробуем другой объект
     if not image_url:
-        print("У объекта нет primaryImage, пробуем другой...")
+        print("Нет primaryImage, пробуем другой...")
         continue
 
-    # Формируем базовое имя файла (без расширения) из Object ID
-    base_filename = str(object_id)
-    # Полный путь для JSON-файла с метаданными
-    json_path = os.path.join(PAINTINGS_DIR, base_filename + ".json")
-    # Полный путь для JPG-файла с изображением
-    img_path = os.path.join(PAINTINGS_DIR, base_filename + ".jpg")
+    base = str(object_id)
+    json_path = os.path.join(PAINTINGS_DIR, base + ".json")
+    orig_path = os.path.join(PAINTINGS_DIR, base + "_orig.jpg")
+    resized_path = os.path.join(PAINTINGS_DIR, base + ".jpg")
 
     with open(json_path, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
-    print(f"Дданные сохранены! Путь: {json_path}")
+    print(f"Метаданные сохранены: {json_path}")
 
-    # Вызываем функцию для скачивания изображения
-    download_image(image_url, img_path)
+    if not download_image(image_url, orig_path):
+        print("Не удалось скачать, пробуем другой...")
+        continue
 
-    # Сообщаем об успешном завершении и выходим из цикла (break)
-    print("Готово!")
+    img = cv2.imread(orig_path)
+    if img is None:
+        print("Ошибка чтения скачанного файла")
+        continue
+
+    img_resized = resize_image(img, MAX_DIMENSION)
+    cv2.imwrite(resized_path, img_resized)
+    print(f"Уменьшенное изображение сохранено: {resized_path}")
+    os.remove(orig_path)
+    print("Оригинал удалён.")
+
+    print("Скачивание и подготовка завершены.")
     break
 else:
-    # все 10 попыток не удались)
-    print(f"Не удалось найти объект с primaryImage после {max_attempts} попыток.")
+    print(f"Не удалось найти подходящее изображение после {MAX_ATTEMPTS} попыток.")
