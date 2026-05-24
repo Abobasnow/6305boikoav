@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+logs/
+images/
+data/to_download.json
+*.log
+MetObjects.csv
